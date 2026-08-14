@@ -1,0 +1,261 @@
+using System;
+using System.Threading;
+
+class Program
+{
+    static int width = 40;
+    static int height = 20;
+    static int score = 0;
+    static bool gameover = false;
+    static Random random = new Random();
+    static int snakex;
+    static int snakey;
+    static int fruitx;
+    static int fruity;
+    static int[] tailx = new int[100];
+    static int[] taily = new int[100];
+    static int taillength = 0;
+    static int speed = 10; // frames per second
+    // direction: 0 = stop, 1 = left, 2 = right, 3 = up, 4 = down
+    static int direction = 0;
+
+    static void Main()
+    {
+        Console.Title = "Snake Game";
+        Console.CursorVisible = false;
+
+        InitializeGame();
+
+        while (!gameover)
+        {
+            if (Console.KeyAvailable)
+            {
+                HandleKeyPress(Console.ReadKey(true).Key);
+            }
+
+            MoveSnake();
+            checkcollision();
+            Draw();
+
+            Thread.Sleep(1000 / speed);
+        }
+
+        Console.SetCursorPosition(Math.Max(0, width / 2 - 10), height / 2);
+        Console.WriteLine("Game over! Tu puntaje es: {0}", score);
+        Console.WriteLine("Presiona una tecla para salir...");
+        Console.ReadKey(true);
+    }
+
+    static void InitializeGame()
+    {
+        snakex = width / 2;
+        snakey = height / 2;
+        fruitx = random.Next(0, width);
+        fruity = random.Next(0, height);
+        score = 0;
+        direction = 2; // start moving right
+        taillength = 0;
+    }
+
+    static void Draw()
+    {
+        Console.Clear();
+
+        // top border
+
+        for (int i = 0; i < width; i++) Console.Write("#");
+        Console.WriteLine("#");
+
+        for (int i = 0; i < height; i++)
+        {
+            Console.Write("#");
+            for (int j = 0; j < width; j++)
+            {
+                if (j == snakex && i == snakey)
+                {
+                    Console.Write("@");
+                }
+                else if (j == fruitx && i == fruity)
+                {
+                    Console.Write("F");
+                }
+                else
+                {
+                    bool tailbit = false;
+                    for (int k = 0; k < taillength; k++)
+                    {
+                        if (tailx[k] == j && taily[k] == i)
+                        {
+                            tailbit = true;
+                            break;
+                        }
+                    }
+
+                    Console.Write(tailbit ? "o" : " ");
+                }
+            }
+            Console.WriteLine("#");
+        }
+
+        // bottom border
+        Console.Write("#");
+        for (int i = 0; i < width; i++) Console.Write("#");
+        Console.WriteLine("#");
+
+        Console.WriteLine("Score: {0}", score);
+    }
+
+
+
+    static void HandleKeyPress(ConsoleKey key)
+    {
+        switch (key)
+        {
+            case ConsoleKey.W:
+            case ConsoleKey.UpArrow:
+                if (direction != 3)
+                { direction = 0; }
+                break;
+            case ConsoleKey.D:
+            case ConsoleKey.RightArrow:
+                if (direction != 1)
+                {
+                    direction = 2;
+                }
+                break;
+
+            case ConsoleKey.S:
+            case ConsoleKey.DownArrow:
+                if (direction != 0)
+                {
+                    direction = 3;
+
+                }
+                break;
+            case ConsoleKey.A:
+            case ConsoleKey.LeftArrow:
+                {
+                    if (direction != 2)
+
+                        direction = 1;
+                }
+                break;
+        }
+
+
+    }
+
+
+    static void MoveSnake()
+    {
+
+        int prevx = tailx[0];
+        int prevy = taily[0];
+        int prev2x, prev2y;
+
+
+        tailx[0] = snakex;
+        taily[0] = snakey;
+
+
+        for (int i = 1; i < taillength; i++)
+        {
+            prev2x = tailx[i];
+            prev2y = taily[i];
+            tailx[i] = prevx;
+            taily[i] = prevy;
+            prevx = prev2x;
+            prevy = prev2y;
+
+
+
+        }
+        switch (direction)
+        {
+            case 0:
+                snakey--;
+                break;
+
+            case 1:
+                snakex--; break;
+            case 2:
+                snakex++; break;
+            case 3:
+                snakey++; break;
+
+
+
+
+        }
+
+        // Límites corregidos: la serpiente muere si toca los bordes exteriores de la matriz de juego
+        if (snakex < 0 || snakex >= width || snakey < 0 || snakey >= height)
+        {
+            gameover = true;
+        }
+        if (snakex == fruitx && snakey == fruity)
+        {
+            score += 10;
+            taillength++;
+            fruitx = random.Next(1, width - 1);
+            fruity = random.Next(1, height - 1);
+
+
+
+
+
+        }
+
+
+
+    }
+
+
+
+
+    static bool checkcollision()
+    {
+        for (int i = 0; i < taillength; i++)
+        {
+            if (tailx[i] == snakex && taily[i] == snakey)
+            {
+                gameover = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
